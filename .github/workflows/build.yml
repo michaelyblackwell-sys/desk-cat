@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   mac:
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -27,13 +27,13 @@ jobs:
       - name: Try it
         run: bash try-app.sh "$RUNNER_TEMP/out/Desk Cat.zip" "$RUNNER_TEMP/pictures"
       - name: Keep the app and the pictures on the "built" branch
-        if: always()
+        if: success()
         env:
           TOKEN: ${{ github.token }}
         run: |
           mkdir "$RUNNER_TEMP/built" && cd "$RUNNER_TEMP/built"
-          cp "$RUNNER_TEMP/out/Desk Cat.zip" . || true
-          cp -R "$RUNNER_TEMP/pictures" . || true
+          cp "$RUNNER_TEMP/out/Desk Cat.zip" .
+          cp -R "$RUNNER_TEMP/pictures" .
           git init -q -b built && git add -A
           git -c user.name="Michael Blackwell" -c user.email="372608943+michaelyblackwell-sys@users.noreply.github.com" commit -qm "The app, built from ${GITHUB_SHA::7}"
           git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" built
