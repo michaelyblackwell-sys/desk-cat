@@ -1,0 +1,17 @@
+DESK CAT
+
+A cat that walks along the bottom of your screen and naps on your windows. It works on Macs with macOS 15 or later, with Apple or Intel chips. It doesn't use the internet, and your cats stay on your Mac.
+
+1. Drag Desk Cat into your Applications folder, and open it from there.
+
+2. The first time, your Mac says Desk Cat was not opened, because Apple hasn't checked it. Press Done, not Move to Trash.
+
+3. Open System Settings, choose Privacy & Security, and scroll down to Security. Beside Desk Cat, press Open Anyway, and confirm with your Mac's password. The button is there for about an hour after step 2.
+
+You do this once. After that it opens like any other app. Only do it if you got Desk Cat from someone you trust.
+
+Your cat's panel opens by itself the first time. Later, click the cat face in the menu bar. Quit Desk Cat is in the same menu.
+
+To let the cat hop on your folders and windows by itself, switch that on in its panel. Your Mac asks if Desk Cat may control Finder. Press Allow. It only asks Finder where your icons are.
+
+To remove it, quit it and put it in the Trash.

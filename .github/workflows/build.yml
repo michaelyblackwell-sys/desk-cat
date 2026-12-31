@@ -1,0 +1,61 @@
+name: Build the app
+on:
+  workflow_dispatch:
+    inputs:
+      older:
+        description: Also try the app on an Intel Mac with macOS 15
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths-ignore: ['README.md']
+permissions:
+  contents: write        # only to put the finished app on the "built" branch of this repository
+concurrency:
+  group: build
+  cancel-in-progress: true
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build
+        run: bash make-app.sh "$RUNNER_TEMP/out"
+      - name: Try it
+        run: bash try-app.sh "$RUNNER_TEMP/out/Desk Cat.zip" "$RUNNER_TEMP/pictures"
+      - name: Keep the app and the pictures on the "built" branch
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/built" && cd "$RUNNER_TEMP/built"
+          cp "$RUNNER_TEMP/out/Desk Cat.zip" . || true
+          cp -R "$RUNNER_TEMP/pictures" . || true
+          git init -q -b built && git add -A
+          git -c user.name="Michael Blackwell" -c user.email="372608943+michaelyblackwell-sys@users.noreply.github.com" commit -qm "The app, built from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" built
+  older:
+    needs: mac
+    if: inputs.older
+    runs-on: macos-15-intel
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Try the same zip here
+        run: |
+          git archive origin/built "Desk Cat.zip" | tar x -C "$RUNNER_TEMP"
+          bash try-app.sh "$RUNNER_TEMP/Desk Cat.zip" "$RUNNER_TEMP/pictures"
+      - name: Keep the pictures on the "built-older" branch
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/built" && cd "$RUNNER_TEMP/built" && cp -R "$RUNNER_TEMP/pictures" .
+          git init -q -b built-older && git add -A
+          git -c user.name="Michael Blackwell" -c user.email="372608943+michaelyblackwell-sys@users.noreply.github.com" commit -qm "How it looked on an Intel Mac"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" built-older
